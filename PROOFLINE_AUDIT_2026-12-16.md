@@ -264,3 +264,70 @@ If you approve Option A, I'd make all of these changes on one branch with one PR
 7. **Separately, with your approval only:** delete the stale branches (L10). Settings checks for you: Dependabot alerts (L11).
 
 No changes will be made until you approve.
+
+---
+
+## 8. Follow-up after the operator's decisions (2026-12-16)
+
+### 8.1 Finding closures (authorized)
+FIF-025, FIF-031 and FIF-032 are recorded as **CLOSED** in `docs/FORENSIC_INTEGRITY_FINDINGS.md` on branch `pl-mr-11/privacy-compliance-governance`, commit `04a935b`, in draft PR #44 (the consolidated PL-MR-11 bundle). Each entry records:
+- the merged implementation (PR #41 → `01e4afe`);
+- the regression tests;
+- the pre-merge runs `49783987139` and `49783987237`;
+- the main runs after #41, `49784591018` and `49784591251`;
+- the verified main runs after #43, `49791235291` and `49791235264`.
+
+FIF-026 and FIF-028 stay OPEN, and PL-MR-10 stays IN PROGRESS. The closures reach `main` when PR #44 merges.
+
+### 8.2 Stale branch cleanup report
+Method: each branch tip was checked against `main`'s history and against the head SHA of its merged PR, and every branch's protected flag was read from the API. A branch counted as safe only if its tip was in `main`'s history, or exactly equalled the head of a merged PR (so there were no commits after the merge).
+
+**Verified safe to delete (16):**
+
+| Branch | Tip | Evidence |
+|---|---|---|
+| complete-proofline-chunks-011-012-full | 0ddeff3 | in main's history (PR #5) |
+| dependabot/docker/node-25-alpine | 5dbf468 | PR #27 merged, head = tip |
+| dependabot/npm_and_yarn/helmet-9.0.0 | 70c7a4c | PR #35 merged, head = tip |
+| dependabot/npm_and_yarn/types/node-24.19.5 | 5a38175 | PR #34 merged, head = tip |
+| pl-mr-01/foundation-recovery | a925812 | PR #25 merged, head = tip |
+| pl-mr-02/security-baseline | 3521744 | PR #26 merged, head = tip |
+| pl-mr-03/forensic-persistence-integrity | c810ec0 | PR #32 merged, head = tip |
+| pl-mr-04/contradiction-persistence | 01cee34 | PR #33 merged, head = tip |
+| pl-mr-05/enforcement-integrity | a9432fc | PR #36 merged, head = tip |
+| pl-mr-06/remaining-domain-surfaces | ce82475 | PR #37 merged, head = tip |
+| pl-mr-07/provider-router-ai-governance | 2d93b80 | PR #38 merged, head = tip |
+| pl-mr-08/export-artifacts | cbb4977 | PR #39 merged, head = tip |
+| pl-mr-09/frontend-rebuild | 5e7bcef | PR #40 merged, head = tip |
+| pl-mr-10/observability-operations | 8652337 | PR #41 merged, head = tip |
+| pl-mr-10/operations-integrity-completion | c91be1d | PR #42 merged, head = tip |
+| pl-mr-10/final-hardening-validation | 756d54b | PR #43 merged, head = tip |
+
+**Deleted: none.** This session's GitHub proxy refused ref deletion through both the REST API (HTTP 403, "Write access to this GitHub API path is not permitted through this proxy") and `git push --delete` (connection dropped by the remote; the branch still exists). The operator needs to delete these from a machine or account with normal access, for example:
+
+```
+git push origin --delete complete-proofline-chunks-011-012-full dependabot/docker/node-25-alpine \
+  dependabot/npm_and_yarn/helmet-9.0.0 dependabot/npm_and_yarn/types/node-24.19.5 \
+  pl-mr-01/foundation-recovery pl-mr-02/security-baseline pl-mr-03/forensic-persistence-integrity \
+  pl-mr-04/contradiction-persistence pl-mr-05/enforcement-integrity pl-mr-06/remaining-domain-surfaces \
+  pl-mr-07/provider-router-ai-governance pl-mr-08/export-artifacts pl-mr-09/frontend-rebuild \
+  pl-mr-10/observability-operations pl-mr-10/operations-integrity-completion pl-mr-10/final-hardening-validation
+```
+
+Re-check each tip against the table above before deleting.
+
+**Preserved:**
+- `main`: protected.
+- `pl-mr-11/privacy-compliance-governance`: active.
+- `complete-proofline-chunks-011-012`: no PR, not in main's history.
+- `feat/export-service`: PR #24 closed **unmerged**.
+- `migrate-proofline-pr80-freeze-bundle`: tip `1eedd74` has commits after its merged PRs #2 and #3.
+- `phase-proofline-nest-02-contracts`: no PR, not in main's history.
+
+The last four may hold unresolved work and were not touched.
+
+### 8.3 New observation on the PL-MR-11 branch
+`build-provenance.service.spec.ts` fails on `pl-mr-11/privacy-compliance-governance`. The branch added migrations `20261221120000_case_privacy_classification` and `20261221130000_dna_consent_events` without updating `SCHEMA_MIGRATION`, which still names `20261220120000_browser_sessions`. The integration migration list and catalog expectations will need the same update. The failure predates the recorded closures and is part of the remaining PL-MR-11 work.
+
+### 8.4 CI note for this report's repository
+This audit repository (Partin--Hayle--Partyn--Hale) has no CI configured. The absence of checks on its PR #25 is **not** evidence of successful validation.
