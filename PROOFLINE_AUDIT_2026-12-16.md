@@ -331,3 +331,18 @@ The last four may hold unresolved work and were not touched.
 
 ### 8.4 CI note for this report's repository
 This audit repository (Partin--Hayle--Partyn--Hale) has no CI configured. The absence of checks on its PR #25 is **not** evidence of successful validation.
+
+### 8.5 Resolution of §8.3 (PL-MR-11, PR #44)
+The first CI run on `04a935b` failed earlier than expected, at `prisma generate` (P1012). The `CasePrivacyClassification` back-relation was declared on `Account` instead of `Case`. Commit `31754dd` fixes:
+- the relation placement;
+- `SCHEMA_MIGRATION`;
+- the integration expectations.
+
+It also excludes the two privileged privacy tables from the per-case portable backup, with a stated reason: restore runs as the runtime role, which holds only SELECT on them. Restore still accepts backups written before PL-MR-11. No migration was modified and no privilege was widened. CI on `31754dd` is green on all four checks.
+
+### 8.6 Option A
+On 2026-12-16 the operator approved Option A as restated in §7. It is delivered as draft PR #45 (`pl-mr-10/operational-closeout`), validated locally in full; CI is pending.
+
+While building it, a real defect turned up: the earlier recovery drill's byte-for-byte data comparison passed only because it ran on an empty database. The drill now runs on populated data and compares per-table row sets. It also verifies a signed source checkpoint against the restored database, and requires identical per-case integrity verdicts in both.
+
+PL-MR-10 stays IN PROGRESS until PR #45 merges and its post-merge CI on main is verified green.
