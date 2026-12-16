@@ -14,3 +14,6 @@ Next:
 8. docs: PRIVACY_GOVERNANCE, DATA_RETENTION, SPEC §18, README, roadmap (part 2 e9934fd runs 49865781312/49865781187; part 3 #47 e383e92 runs 49872732290/49872732309, partial), FIF-028, CODEX prompt
 9. full validation, PR (draft), subscribe
 Audit report: audit repo PROOFLINE_AUDIT_2026-12-16_PM.md (pushed).
+
+## Status 2026-12-16 (afternoon): all steps done
+Branch pushed at `ba6e2c0`; draft PR #48 opened. Local validation was full and green: unit 796, integration 186, drill with erasure_reapply, upgrade 11, e2e 5, smoke. Next: CI on PR #48, then the operator's review and merge.
